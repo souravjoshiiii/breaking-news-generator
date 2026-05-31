@@ -1,0 +1,12 @@
+.env
+.env.local
+.next
+.next-*
+.npm-cache
+node_modules
+dist
+coverage
+generated
+tmp
+*.log
+tsconfig.tsbuildinfo
