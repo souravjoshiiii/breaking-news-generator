@@ -5,7 +5,7 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     autoDeploy: true
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
@@ -31,4 +31,3 @@ services:
         sync: false
       - key: CLOUDINARY_FOLDER
         value: sks-news-24x7
-

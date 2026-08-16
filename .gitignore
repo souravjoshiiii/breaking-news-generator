@@ -1,5 +1,7 @@
 .env
 .env.local
+.env.*
+!.env.example
 .next
 .next-*
 .npm-cache

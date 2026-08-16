@@ -33,7 +33,7 @@ The app generates branded SKS News 24x7 outputs with a red breaking-news layout,
 - Sharp
 - FFmpeg
 - Docker
-- Railway-ready deployment config
+- Render/Railway Docker deployment config
 
 ## Project Structure
 
@@ -46,6 +46,7 @@ src/services/                OpenAI, Cloudinary, poster, video, and file service
 prisma/schema.prisma         Database schema
 Dockerfile                   Production Docker image with FFmpeg
 railway.json                 Railway deployment config
+render.yaml                  Render Docker blueprint config
 docker-compose.yml           Local PostgreSQL helper
 ```
 
@@ -77,6 +78,8 @@ FFPROBE_PATH=
 ```
 
 The app can still create local fallback posters/videos without all cloud variables, but deployed video sharing works best when Cloudinary is configured.
+
+For Render production, do not set `PORT` manually. Render injects `PORT`; the Docker image binds to `0.0.0.0` and the generated Next.js standalone server reads `process.env.PORT`.
 
 ## Local Setup
 
@@ -143,11 +146,83 @@ Run production build:
 npm run build
 ```
 
+Run layout rules:
+
+```bash
+npm run test:layouts
+```
+
 Run standalone production server:
 
 ```bash
 npm run start:standalone
 ```
+
+Apply committed Prisma migrations to a production database:
+
+```bash
+npm run db:deploy
+```
+
+Create the first admin user after `DATABASE_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` are configured:
+
+```bash
+npm run admin:create
+```
+
+## Render Free Web Service Deployment
+
+This app should be deployed on Render as a Docker Web Service, not as a static site. The Node.js runtime is required for API routes, Prisma, Sharp poster rendering, FFmpeg video rendering, authentication, and local temporary file processing.
+
+Render-specific behavior:
+
+- Render injects `PORT`; do not hardcode it.
+- The container binds to `0.0.0.0` through the Dockerfile.
+- The health check path is `/api/health`.
+- Render Free filesystem storage is ephemeral. Cloudinary should be configured for persistent generated poster/video URLs.
+- Local `/api/media/[file]` fallback is useful for short-lived generated files, but those files can disappear after a restart or redeploy.
+- Free services can sleep after inactivity, so the first request after sleep may be slower.
+
+Required Render environment variables:
+
+```text
+DATABASE_URL
+NEXTAUTH_SECRET
+NEXTAUTH_URL
+OPENAI_API_KEY
+CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET
+```
+
+Recommended/default Render environment variables:
+
+```text
+NODE_ENV=production
+OPENAI_TEXT_MODEL=gpt-4o-mini
+OPENAI_VISION_MODEL=gpt-4o-mini
+OPENAI_TRANSCRIBE_MODEL=whisper-1
+CLOUDINARY_FOLDER=sks-news-24x7
+```
+
+Do not set `FFMPEG_PATH` or `FFPROBE_PATH` on Render unless you intentionally override the Docker image. The Docker image installs FFmpeg and ffprobe into `PATH`.
+
+Manual Render checklist:
+
+1. Push the repository to GitHub.
+2. Open Render.
+3. Select **New → Web Service**.
+4. Connect the GitHub repository.
+5. Choose **Docker** as the runtime.
+6. Select the Free plan.
+7. Add the required environment variables.
+8. Deploy.
+9. Copy the Render URL.
+10. Set `NEXTAUTH_URL=https://<render-service>.onrender.com`.
+11. Redeploy.
+12. Run `npm run db:deploy` against the production `DATABASE_URL` before using admin/history.
+13. Run `npm run admin:create` with production `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you need admin login.
+14. Test text poster, image poster, video generation, admin login, and `/api/health`.
 
 ## Railway Deployment
 
@@ -189,23 +264,21 @@ railway logs --deployment
 ## Manual Test Checklist
 
 1. Open the home page.
-2. Confirm the right-side preview card is 420px wide and follows this structure:
-   - black outer background
-   - red main card
-   - dark maroon top bar
-   - BREAKING NEWS text
-   - SKS logo box
-   - gold date pill
-   - headline
-   - media section before news content
-   - bullet/news content section
-   - white social bar
+2. Confirm the right-side preview uses the current adaptive broadcast layout:
+   - compact SKS News 24x7 header
+   - compact `बड़ी खबर` alert strip
+   - no separate headline card
+   - photo/video mode keeps media near half-height and gives meaningful space to content
+   - content-only mode removes media placeholders and makes the news content dominant
+   - no `मुख्य बिंदु` heading
+   - no broken emoji or missing-glyph codes
+   - no horizontal text overflow, clipping, or large empty red areas
 3. Submit with only news text.
-4. Confirm a poster is generated and download buttons appear.
+4. Confirm a poster is generated, content fills the center area naturally, and download buttons appear.
 5. Submit with image only.
-6. Confirm image appears inside the generated poster.
+6. Confirm image appears inside the generated poster and never leaves a black placeholder if it fails.
 7. Submit with text plus image.
-8. Confirm headline and news content render in Hindi without overlap.
+8. Confirm image and news content have nearly equal visual importance and Hindi renders without overlap.
 9. Submit with video.
 10. Confirm the output type is video and MP4 preview/download appears.
 11. Test vertical, square, and landscape output sizes.
@@ -234,16 +307,16 @@ Project behavior:
 
 UI design to verify:
 - Right-side preview card width is 420px.
-- Outer background is black.
-- Main card background is #CC0000 with #AA0000 border and 10px radius.
-- Top header height is 52px with #7B0000 background.
-- Left header text says BREAKING in white and NEWS in #FFD700.
-- Right logo box is white and contains SKS, 24*7, and सब के लाए.
-- Date pill is centered, #FFD700, bottom rounded, and says Date: DD/MM/YYYY.
-- Headline is white, centered, 26px, extra bold.
-- Media section appears before news content.
-- News content/bullets appear after the photo/video section.
-- Bottom social bar is white, 44px high, right aligned, with Facebook, X, YouTube, Instagram icons and SKS 24*7.
+- Header is compact, professional, and branded SKS News 24x7.
+- Alert strip says बड़ी खबर and stays compact.
+- There is no separate headline card.
+- Photo mode order is Header -> बड़ी खबर -> Image -> News Content -> Footer.
+- Photo/video media never exceeds about half the poster height.
+- News content receives meaningful space below media.
+- Content-only mode has no image placeholder and makes news content the dominant visual element.
+- The `मुख्य बिंदु` heading is not rendered.
+- Long unspaced text wraps safely instead of overflowing.
+- Broken emoji/missing-glyph codes are never visible.
 - No text or UI elements should overlap at desktop or mobile widths.
 
 Functional tests:
@@ -252,7 +325,7 @@ Functional tests:
 3. Start the app locally on http://127.0.0.1:3100/.
 4. Submit only Hindi news text and verify poster generation.
 5. Submit only an image and verify poster generation includes the image.
-6. Submit image plus text and verify headline/content placement.
+6. Submit image plus text and verify image/content balance.
 7. Submit a small MP4 video and verify MP4 output preview and download.
 8. Test output sizes: 1080x1920, 1080x1080, and 1920x1080.
 9. Verify generated video uses FFmpeg overlay and keeps SKS branding.
@@ -305,4 +378,3 @@ Video not working on deploy:
 - Confirm `HOSTNAME=0.0.0.0`.
 - Confirm Cloudinary variables are set.
 - Check `/api/generate` response and `/api/media/[file]` response.
-
