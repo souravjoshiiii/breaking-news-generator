@@ -316,7 +316,7 @@ export function GeneratorForm() {
 
   return (
     <div className="space-y-6 lg:col-span-2">
-      <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <Card>
           <CardHeader>
             <CardTitle>Create Breaking News</CardTitle>
@@ -376,23 +376,23 @@ export function GeneratorForm() {
         <aside className="flex justify-center">
           <div
             id="news-card"
-            className="flex h-[min(760px,calc(100vh-120px))] w-full max-w-[420px] flex-col overflow-hidden rounded-[14px] bg-[linear-gradient(135deg,#150000_0%,#bd0000_48%,#250000_100%)] font-['Noto_Sans_Devanagari',Arial,sans-serif] shadow-2xl ring-1 ring-black/30 lg:w-[420px]"
+            className="flex h-[min(760px,calc(100vh-120px))] min-h-[560px] w-full max-w-[420px] flex-col overflow-hidden rounded-[14px] bg-[linear-gradient(135deg,#150000_0%,#bd0000_48%,#250000_100%)] font-['Noto_Sans_Devanagari',Arial,sans-serif] shadow-2xl ring-1 ring-black/30 max-[380px]:min-h-[520px] lg:w-[420px]"
           >
-            <section className="grid h-[8%] min-h-[58px] w-full grid-cols-[74px_1fr_78px] items-center gap-2 bg-[linear-gradient(90deg,#330000_0%,#ce0000_48%,#160000_100%)] px-3 shadow-lg">
+            <section className="grid h-[8%] min-h-[58px] w-full grid-cols-[56px_minmax(0,1fr)_64px] items-center gap-1.5 bg-[linear-gradient(90deg,#330000_0%,#ce0000_48%,#160000_100%)] px-2.5 shadow-lg sm:grid-cols-[74px_minmax(0,1fr)_78px] sm:gap-2 sm:px-3">
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-[#ff1a1a]" />
-                <span className="font-['Inter',Arial,sans-serif] text-[13px] font-black text-white">LIVE</span>
+                <span className="font-['Inter',Arial,sans-serif] text-[11px] font-black text-white sm:text-[13px]">LIVE</span>
               </div>
               <div className="min-w-0 text-center">
-                <div className="font-['Montserrat',Inter,Arial,sans-serif] text-[clamp(20px,5.3vw,28px)] font-black leading-none tracking-wide text-white">
+                <div className="truncate font-['Montserrat',Inter,Arial,sans-serif] text-[clamp(15px,4.8vw,28px)] font-black leading-none tracking-normal text-white sm:tracking-wide">
                   BREAKING <span className="text-[#FFD700]">NEWS</span>
                 </div>
                 <div className="mt-1 truncate text-[10px] font-extrabold text-[#FFD700]">{formatCardDate(newsDate)}</div>
               </div>
-              <div className="rounded-lg border border-[#FFD700]/80 bg-black/70 px-1.5 py-1 text-center shadow-[0_0_18px_rgba(255,215,0,0.22)]">
-                <span className="block text-[9px] font-black leading-tight text-white">SKS NEWS</span>
-                <span className="block text-[11px] font-black leading-tight text-[#FFD700]">24×7</span>
-                <span className="block text-[8px] font-bold leading-tight text-white/85">सच के साथ</span>
+              <div className="rounded-md border border-[#FFD700]/80 bg-black/70 px-1 py-1 text-center shadow-[0_0_18px_rgba(255,215,0,0.22)] sm:rounded-lg sm:px-1.5">
+                <span className="block text-[7px] font-black leading-tight text-white sm:text-[9px]">SKS NEWS</span>
+                <span className="block text-[9px] font-black leading-tight text-[#FFD700] sm:text-[11px]">24×7</span>
+                <span className="block text-[6px] font-bold leading-tight text-white/85 sm:text-[8px]">सच के साथ</span>
               </div>
             </section>
 
@@ -461,11 +461,11 @@ export function GeneratorForm() {
               <img
                 src={result.posterPngUrl}
                 alt="Generated breaking news poster"
-                className="max-h-[720px] w-auto rounded-md border object-contain"
+                className="max-h-[720px] max-w-full rounded-md border object-contain"
               />
             ) : null}
             {result.outputType === "VIDEO" && result.outputMp4Url ? (
-              <video src={result.outputMp4Url} controls className="max-h-[720px] rounded-md border" />
+              <video src={result.outputMp4Url} controls className="max-h-[720px] max-w-full rounded-md border" />
             ) : null}
             <div className="flex flex-wrap gap-3">
               {result.posterPngUrl ? (
